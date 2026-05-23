@@ -1,0 +1,16 @@
+.git
+.github
+.venv
+data
+eval_runs
+web/node_modules
+web/.next
+web/out
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+*.log
+.env
+.env.local
+.env.*.local

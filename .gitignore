@@ -1,0 +1,38 @@
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+dist/
+build/
+
+# Data (PDFs are heavy, regenerate via scripts/download_filings.py)
+data/raw/
+data/processed/
+!data/.gitkeep
+
+# Local stores
+.neo4j/
+.qdrant/
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
+
+# Eval outputs
+# Intermediate eval runs are local-only; the canonical headline run
+# is tracked so recruiters can verify the README claim against raw output.
+eval_runs/*
+!eval_runs/financebench-canonical.json
+!eval_runs/README.md
