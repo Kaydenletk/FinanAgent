@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Sparkles } from "lucide-react";
 import type { AskResponse } from "@/lib/types";
 import { api } from "@/lib/api";
 import { Header } from "@/components/Header";
@@ -12,14 +13,39 @@ import { KnowledgeGraph } from "@/components/KnowledgeGraph";
 import { SourceList } from "@/components/SourceList";
 import { CypherPanel } from "@/components/CypherPanel";
 import { TracePanel } from "@/components/TracePanel";
-import { Empty } from "@/components/Section";
+
+// First-encounter empty state — recruiter clicks one chip and sees the audit
+// loop work end-to-end with zero typing.
+interface PresetQuery {
+  question: string;
+  ticker: string;
+  label: string;
+}
+
+const PRESET_QUERIES: readonly PresetQuery[] = [
+  {
+    label: "Apple long-term debt + auditor",
+    question: "What is Apple's long-term debt and which institutions are referenced as managing it?",
+    ticker: "AAPL",
+  },
+  {
+    label: "Microsoft revenue + auditor",
+    question: "What is Microsoft's total revenue and who is its independent registered public accounting firm?",
+    ticker: "MSFT",
+  },
+  {
+    label: "Tesla supply chain risks",
+    question: "Summarize Tesla's main risk factors related to supply chain.",
+    ticker: "TSLA",
+  },
+];
 
 export default function Page() {
   const [result, setResult] = useState<AskResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  async function run(q: string, ticker: string | null) {
+  async function run(q: string, ticker: string | null): Promise<void> {
     setIsLoading(true);
     setError(null);
     try {
@@ -45,9 +71,37 @@ export default function Page() {
       )}
 
       {!result && !isLoading && !error && (
-        <Empty>
-          Enter a query above and press <code>Run</code> to execute the audited analyst loop.
-        </Empty>
+        <div className="fa-section mb-3.5">
+          <div className="fa-section-head">
+            <Sparkles size={14} className="text-amber" aria-hidden="true" />
+            <span className="title">Try a demo query</span>
+            <span className="count">no typing required</span>
+          </div>
+          <div className="px-4 py-4 flex flex-wrap gap-2">
+            {PRESET_QUERIES.map((p) => (
+              <button
+                key={p.label}
+                type="button"
+                onClick={() => run(p.question, p.ticker)}
+                disabled={isLoading}
+                className="font-mono text-[12px] px-3 py-2 rounded
+                           bg-panel-2 border border-border text-ink
+                           hover:border-amber hover:text-amber
+                           transition-colors duration-200 cursor-pointer
+                           disabled:opacity-50 disabled:cursor-not-allowed
+                           inline-flex items-center gap-2"
+              >
+                <span className="text-dim">▸</span>
+                <span className="text-amber font-semibold">{p.ticker}</span>
+                <span>{p.label}</span>
+              </button>
+            ))}
+          </div>
+          <div className="px-4 pb-3 font-mono text-[10px] text-dim">
+            Each query exercises the full pipeline:
+            hybrid retrieval → Cypher → LLM draft → deterministic audit → (self-correct).
+          </div>
+        </div>
       )}
 
       {result && (

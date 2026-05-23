@@ -1,14 +1,42 @@
-# FinAgent — Automated Corporate Earnings Analyst & Compliance Checker
+<div align="center">
 
-> GraphRAG over SEC 10-K filings with a **deterministic audit loop** + **XBRL-grounded** numeric verification. Every dollar figure the agent emits is matched against the SEC's own structured-data API before the user sees it.
+# FinAgent
+
+**A GraphRAG analyst for SEC 10-Ks that won't lie about the numbers.**
+
+[![FinanceBench](https://img.shields.io/badge/FinanceBench-66.9%25%20vs%2019%25%20GPT--4-success?style=flat-square)](eval_runs/financebench-canonical.json)
+[![CI](https://img.shields.io/github/actions/workflow/status/Kaydenletk/FinanAgent/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/Kaydenletk/FinanAgent/actions)
+[![Tests](https://img.shields.io/badge/tests-36%20passing-brightgreen?style=flat-square)](tests/)
+[![Python](https://img.shields.io/badge/python-3.13-blue?style=flat-square)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+
+[Architecture](docs/ARCHITECTURE.md) · [Audit loop code](src/finagent/agents/nodes.py) · [Raw benchmark run](eval_runs/financebench-canonical.json)
 
 ![FinAgent dashboard](docs/screenshots/dashboard.png)
-<!-- TODO: replace placeholder above with real screenshot:
-     1. make api && make web-dev
-     2. Run a query (e.g. "Apple long-term debt + auditor")
-     3. Take a full-page screenshot at 1600×900
-     4. Save to docs/screenshots/dashboard.png
--->
+
+</div>
+
+## See it in 30 seconds
+
+| You have… | Do this |
+| --- | --- |
+| **Nothing installed** | `cat eval_runs/financebench-canonical.json` — the raw 124-item run |
+| **5 min · curious** | Read [`src/finagent/agents/nodes.py`](src/finagent/agents/nodes.py) — full audit loop in 172 lines |
+| **Want to run it** | `cp .env.example .env` → add OpenAI key → `make up && make seed && make api && make web-dev` |
+| **Want to verify a number** | Pick any XBRL `Metric` node in the graph → `m.accession` → open SEC EDGAR with that ID |
+
+## Why it exists
+
+Vector RAG over 10-Ks hallucinates dollar amounts.
+Patronus' [FinanceBench](https://www.patronus.ai/announcements/patronus-ai-launches-financebench-the-industrys-first-benchmark-for-llm-performance-on-financial-questions)
+reported GPT-4 at **19 %** accuracy on SEC-filing questions even with the full
+document as context. FinAgent scored **66.9 %** on the same benchmark
+(n = 124 of 150 open sample).
+
+The 3.5× delta comes from a **deterministic audit loop**: every numeric claim
+the LLM emits is cross-checked against XBRL ground truth pulled live from the
+SEC's own CompanyFacts API. Mismatches trigger a bounded self-correction pass.
+Zero LLM guessing on dollar amounts.
 
 ## Headline result
 
