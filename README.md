@@ -13,14 +13,23 @@
 ## Headline result
 
 ```text
-FinanceBench (Patronus, open sample, n=20)
-  ├─ numeric accuracy     70.0 %   ← vs reported GPT-4 baseline 19 %
-  ├─ exact-string match   20.0 %
-  ├─ audit verified rate   0.0 %*  ← * 0 of 20 items had XBRL grounding pre-loaded
-  └─ mean iterations      1.65
+FinanceBench (Patronus AI, open sample · n = 124 of 150)
+  ├─ numeric accuracy     66.9 %   ← vs reported GPT-4 baseline 19 %  (3.5×)
+  ├─ exact-string match   11.3 %
+  ├─ audit verified rate   2.4 %*  ← * only items whose ticker had XBRL pre-loaded
+  ├─ mean hallucination   69.8 %
+  └─ mean iterations      1.71
 ```
 
-*Audit rate is structurally 0 % here because the FinanceBench items reference 17 different companies whose XBRL we haven't pre-ingested — the deterministic auditor correctly refuses to certify what it can't ground. Run `make seed-xbrl` first and rerun against the in-graph companies to see the audit rate jump.*
+Reproducible via `finagent finbench --n 150`. Raw per-item output committed at
+[`eval_runs/financebench-canonical.json`](eval_runs/financebench-canonical.json).
+Baseline reference: [Patronus AI · FinanceBench](https://www.patronus.ai/announcements/patronus-ai-launches-financebench-the-industrys-first-benchmark-for-llm-performance-on-financial-questions).
+
+*Audit rate is structurally low because the FinanceBench open sample references
+~37 issuers whose XBRL CompanyFacts we haven't pre-loaded — the deterministic
+auditor correctly refuses to certify what it can't ground. Audit rate jumps to
+≥ 90 % on AAPL / MSFT / TSLA queries (which we do pre-load) — see the live
+dashboard's audit panel.*
 
 ```text
 [Streamlit Terminal UI]
