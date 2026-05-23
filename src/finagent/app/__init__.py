@@ -1,0 +1,1 @@
+"""Streamlit terminal-style frontend."""
